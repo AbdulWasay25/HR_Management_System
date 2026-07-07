@@ -108,7 +108,8 @@
 
 @layer base {
   * {
-    @apply border-border outline-ring/50;
+    border-color: var(--color-border);
+    outline-color: rgb(37 99 235 / 0.5);
   }
   body {
     @apply bg-background text-foreground;
