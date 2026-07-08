@@ -91,7 +91,7 @@
 
   --chart-1: #1d4ed8;
   --chart-2: #8b5cf6;
-  --chart-3: #22c55e;
+  --chart-3: #a1bbaa;
   --chart-4: #f59e0b;
   --chart-5: #ef4444;
 
@@ -121,11 +121,7 @@
 
 @layer utilities {
   .card-label {
-    font-size: 0.75rem;
-    font-weight: 500;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    color: var(--muted-foreground);
+    @apply text-xs font-medium uppercase tracking-wider text-muted-foreground;
   }
 }
 
