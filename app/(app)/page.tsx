@@ -9,6 +9,7 @@ import { MetricCard } from '@/components/metric-card'
 import { StatusBadge } from '@/components/status-badge'
 import { AttendanceChart } from '@/components/dashboard/attendance-chart'
 import { EmployeeDashboard } from '@/components/dashboard/employee-dashboard'
+import { TimeZoneConflictResolver } from '@/components/dashboard/time-zone-conflict-resolver'
 import {
   Card,
   CardContent,
@@ -41,11 +42,6 @@ const greetingPrefix = () => {
 export default function DashboardPage() {
   const { persona, role } = useRole()
 
-  // Employees get a focused self-service dashboard (no org-wide data).
-  if (role === 'Employee') {
-    return <EmployeeDashboard />
-  }
-
   const pendingLeaves = useMemo(
     () => leaveRequests.filter((l) => l.status === 'Pending'),
     []
@@ -58,6 +54,11 @@ export default function DashboardPage() {
     []
   )
   const visibleEmployees = useMemo(() => employees.slice(0, 5), [])
+
+  // Employees get a focused self-service dashboard (no org-wide data).
+  if (role === 'Employee') {
+    return <EmployeeDashboard />
+  }
 
   return (
     <div className="flex flex-col gap-6">
@@ -119,6 +120,8 @@ export default function DashboardPage() {
           </CardContent>
         </Card>
       </div>
+
+      <TimeZoneConflictResolver />
 
       {/* Holidays + summary */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">

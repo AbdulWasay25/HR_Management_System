@@ -3,7 +3,6 @@ import { Building2, Users, Network, GitBranch } from 'lucide-react'
 import { PageHeader } from '@/components/page-header'
 import { MetricCard } from '@/components/metric-card'
 import { OrgTree } from '@/components/org/org-tree'
-import { ScrollArea, ScrollBar } from '@/components/ui/scroll-area'
 import { Card } from '@/components/ui/card'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { orgChart, countOrgNodes, departments, employees } from '@/lib/data'
@@ -64,12 +63,7 @@ export default function OrganizationPage() {
               </div>
             </div>
 
-            <ScrollArea className="w-full">
-              <div className="px-2 py-4">
-                <OrgTree root={orgChart} />
-              </div>
-              <ScrollBar orientation="horizontal" />
-            </ScrollArea>
+            <OrgTree root={orgChart} />
           </Card>
         </TabsContent>
 

@@ -11,6 +11,11 @@ export interface Employee {
   role: string
   status: EmployeeStatus
   joinDate: string
+  city: string
+  timeZone: string
+  utcOffsetMinutes: number
+  workStart: number
+  workEnd: number
   avatarColor: string
 }
 
@@ -62,18 +67,46 @@ export function initials(name: string) {
 }
 
 export const employees: Employee[] = [
-  { id: 'EMP-1042', name: 'Sarah Chen', email: 'sarah.chen@hrflow.io', department: 'Engineering', team: 'Platform', role: 'Senior Engineer', status: 'Active', joinDate: '2021-03-15', avatarColor: colors[0] },
-  { id: 'EMP-1043', name: 'Marcus Reid', email: 'marcus.reid@hrflow.io', department: 'Design', team: 'Product Design', role: 'Lead Designer', status: 'Active', joinDate: '2020-07-01', avatarColor: colors[1] },
-  { id: 'EMP-1044', name: 'Priya Nair', email: 'priya.nair@hrflow.io', department: 'Marketing', team: 'Growth', role: 'Marketing Manager', status: 'On Leave', joinDate: '2019-11-20', avatarColor: colors[2] },
-  { id: 'EMP-1045', name: 'David Okafor', email: 'david.okafor@hrflow.io', department: 'Sales', team: 'Enterprise', role: 'Account Executive', status: 'Active', joinDate: '2022-01-10', avatarColor: colors[3] },
-  { id: 'EMP-1046', name: 'Elena Petrova', email: 'elena.petrova@hrflow.io', department: 'Engineering', team: 'Mobile', role: 'Engineer', status: 'Absent', joinDate: '2023-05-05', avatarColor: colors[4] },
-  { id: 'EMP-1047', name: 'James Wright', email: 'james.wright@hrflow.io', department: 'Finance', team: 'Accounting', role: 'Financial Analyst', status: 'Active', joinDate: '2021-09-12', avatarColor: colors[5] },
-  { id: 'EMP-1048', name: 'Aisha Khan', email: 'aisha.khan@hrflow.io', department: 'People', team: 'Recruiting', role: 'HR Specialist', status: 'Active', joinDate: '2020-02-28', avatarColor: colors[0] },
-  { id: 'EMP-1049', name: 'Tom Becker', email: 'tom.becker@hrflow.io', department: 'Engineering', team: 'Platform', role: 'Junior Engineer', status: 'Probation', joinDate: '2024-08-01', avatarColor: colors[1] },
-  { id: 'EMP-1050', name: 'Lucia Gomez', email: 'lucia.gomez@hrflow.io', department: 'Design', team: 'Brand', role: 'Designer', status: 'Active', joinDate: '2022-06-18', avatarColor: colors[2] },
-  { id: 'EMP-1051', name: 'Noah Smith', email: 'noah.smith@hrflow.io', department: 'Sales', team: 'SMB', role: 'Sales Rep', status: 'On Leave', joinDate: '2023-03-30', avatarColor: colors[3] },
-  { id: 'EMP-1052', name: 'Fatima Ali', email: 'fatima.ali@hrflow.io', department: 'Marketing', team: 'Content', role: 'Content Lead', status: 'Active', joinDate: '2021-12-02', avatarColor: colors[4] },
-  { id: 'EMP-1053', name: 'Kenji Tanaka', email: 'kenji.tanaka@hrflow.io', department: 'Engineering', team: 'Mobile', role: 'Senior Engineer', status: 'Active', joinDate: '2019-04-22', avatarColor: colors[5] },
+  { id: 'EMP-1042', name: 'Sarah Chen', email: 'sarah.chen@hrflow.io', department: 'Engineering', team: 'Platform', role: 'Senior Engineer', status: 'Active', joinDate: '2021-03-15', city: 'San Francisco', timeZone: 'America/Los_Angeles', utcOffsetMinutes: -420, workStart: 9, workEnd: 17, avatarColor: colors[0] },
+  { id: 'EMP-1043', name: 'Marcus Reid', email: 'marcus.reid@hrflow.io', department: 'Design', team: 'Product Design', role: 'Lead Designer', status: 'Active', joinDate: '2020-07-01', city: 'London', timeZone: 'Europe/London', utcOffsetMinutes: 60, workStart: 9, workEnd: 17, avatarColor: colors[1] },
+  { id: 'EMP-1044', name: 'Priya Nair', email: 'priya.nair@hrflow.io', department: 'Marketing', team: 'Growth', role: 'Marketing Manager', status: 'On Leave', joinDate: '2019-11-20', city: 'Dubai', timeZone: 'Asia/Dubai', utcOffsetMinutes: 240, workStart: 9, workEnd: 17, avatarColor: colors[2] },
+  { id: 'EMP-1045', name: 'David Okafor', email: 'david.okafor@hrflow.io', department: 'Sales', team: 'Enterprise', role: 'Account Executive', status: 'Active', joinDate: '2022-01-10', city: 'New York', timeZone: 'America/New_York', utcOffsetMinutes: -240, workStart: 9, workEnd: 17, avatarColor: colors[3] },
+  { id: 'EMP-1046', name: 'Elena Petrova', email: 'elena.petrova@hrflow.io', department: 'Engineering', team: 'Mobile', role: 'Engineer', status: 'Absent', joinDate: '2023-05-05', city: 'Berlin', timeZone: 'Europe/Berlin', utcOffsetMinutes: 120, workStart: 9, workEnd: 17, avatarColor: colors[4] },
+  { id: 'EMP-1047', name: 'James Wright', email: 'james.wright@hrflow.io', department: 'Finance', team: 'Accounting', role: 'Financial Analyst', status: 'Active', joinDate: '2021-09-12', city: 'Toronto', timeZone: 'America/Toronto', utcOffsetMinutes: -240, workStart: 9, workEnd: 17, avatarColor: colors[5] },
+  { id: 'EMP-1048', name: 'Aisha Khan', email: 'aisha.khan@hrflow.io', department: 'People', team: 'Recruiting', role: 'HR Specialist', status: 'Active', joinDate: '2020-02-28', city: 'Karachi', timeZone: 'Asia/Karachi', utcOffsetMinutes: 300, workStart: 9, workEnd: 17, avatarColor: colors[0] },
+  { id: 'EMP-1049', name: 'Tom Becker', email: 'tom.becker@hrflow.io', department: 'Engineering', team: 'Platform', role: 'Junior Engineer', status: 'Probation', joinDate: '2024-08-01', city: 'Berlin', timeZone: 'Europe/Berlin', utcOffsetMinutes: 120, workStart: 9, workEnd: 17, avatarColor: colors[1] },
+  { id: 'EMP-1050', name: 'Lucia Gomez', email: 'lucia.gomez@hrflow.io', department: 'Design', team: 'Brand', role: 'Designer', status: 'Active', joinDate: '2022-06-18', city: 'Madrid', timeZone: 'Europe/Madrid', utcOffsetMinutes: 120, workStart: 9, workEnd: 17, avatarColor: colors[2] },
+  { id: 'EMP-1051', name: 'Noah Smith', email: 'noah.smith@hrflow.io', department: 'Sales', team: 'SMB', role: 'Sales Rep', status: 'On Leave', joinDate: '2023-03-30', city: 'Chicago', timeZone: 'America/Chicago', utcOffsetMinutes: -300, workStart: 9, workEnd: 17, avatarColor: colors[3] },
+  { id: 'EMP-1052', name: 'Fatima Ali', email: 'fatima.ali@hrflow.io', department: 'Marketing', team: 'Content', role: 'Content Lead', status: 'Active', joinDate: '2021-12-02', city: 'Karachi', timeZone: 'Asia/Karachi', utcOffsetMinutes: 300, workStart: 9, workEnd: 17, avatarColor: colors[4] },
+  { id: 'EMP-1053', name: 'Kenji Tanaka', email: 'kenji.tanaka@hrflow.io', department: 'Engineering', team: 'Mobile', role: 'Senior Engineer', status: 'Active', joinDate: '2019-04-22', city: 'Tokyo', timeZone: 'Asia/Tokyo', utcOffsetMinutes: 540, workStart: 9, workEnd: 17, avatarColor: colors[5] },
+]
+
+export interface ProjectSchedule {
+  id: string
+  name: string
+  focus: string
+  memberIds: string[]
+}
+
+export const projectSchedules: ProjectSchedule[] = [
+  {
+    id: 'people-launch',
+    name: 'People Launch',
+    focus: 'Policy rollout across People, Design, and Marketing',
+    memberIds: ['EMP-1048', 'EMP-1043', 'EMP-1044', 'EMP-1052'],
+  },
+  {
+    id: 'platform-launch',
+    name: 'Platform Launch',
+    focus: 'Engineering release coordination',
+    memberIds: ['EMP-1042', 'EMP-1049', 'EMP-1046', 'EMP-1053'],
+  },
+  {
+    id: 'revenue-sync',
+    name: 'Revenue Sync',
+    focus: 'Sales and marketing handoff planning',
+    memberIds: ['EMP-1045', 'EMP-1051', 'EMP-1044', 'EMP-1052'],
+  },
 ]
 
 export const attendanceLogs: AttendanceLog[] = [

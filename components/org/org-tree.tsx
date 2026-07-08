@@ -1,9 +1,10 @@
 'use client'
 
-import { useState } from 'react'
-import { ChevronDown, Users } from 'lucide-react'
+import { useCallback, useEffect, useRef, useState, type PointerEvent } from 'react'
+import { ChevronDown, Maximize2, Users, ZoomIn, ZoomOut } from 'lucide-react'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import { initials, type OrgNode } from '@/lib/data'
 
@@ -92,12 +93,178 @@ function TreeNode({ node }: { node: OrgNode }) {
   )
 }
 
+interface ViewTransform {
+  x: number
+  y: number
+  scale: number
+}
+
+const MIN_SCALE = 0.35
+const MAX_SCALE = 1.75
+
+function clamp(value: number, min: number, max: number) {
+  return Math.min(Math.max(value, min), max)
+}
+
 export function OrgTree({ root }: { root: OrgNode }) {
+  const viewportRef = useRef<HTMLDivElement>(null)
+  const treeRef = useRef<HTMLDivElement>(null)
+  const dragRef = useRef<{ pointerId: number; x: number; y: number } | null>(null)
+  const [transform, setTransform] = useState<ViewTransform>({ x: 0, y: 0, scale: 1 })
+  const [dragging, setDragging] = useState(false)
+  const [hasUserMoved, setHasUserMoved] = useState(false)
+
+  const fitToView = useCallback(() => {
+    const viewport = viewportRef.current
+    const tree = treeRef.current
+    if (!viewport || !tree) return
+
+    const viewportWidth = viewport.clientWidth
+    const viewportHeight = viewport.clientHeight
+    const treeWidth = tree.offsetWidth
+    const treeHeight = tree.offsetHeight
+    if (!viewportWidth || !viewportHeight || !treeWidth || !treeHeight) return
+
+    const padding = 32
+    const nextScale = clamp(
+      Math.min((viewportWidth - padding) / treeWidth, (viewportHeight - padding) / treeHeight, 1),
+      MIN_SCALE,
+      MAX_SCALE,
+    )
+
+    setTransform({
+      scale: nextScale,
+      x: (viewportWidth - treeWidth * nextScale) / 2,
+      y: (viewportHeight - treeHeight * nextScale) / 2,
+    })
+  }, [])
+
+  useEffect(() => {
+    if (!hasUserMoved) fitToView()
+
+    const viewport = viewportRef.current
+    const tree = treeRef.current
+    if (!viewport || !tree) return
+
+    const observer = new ResizeObserver(() => {
+      if (!hasUserMoved) fitToView()
+    })
+    observer.observe(viewport)
+    observer.observe(tree)
+
+    return () => observer.disconnect()
+  }, [fitToView, hasUserMoved])
+
+  const zoomAt = useCallback((factor: number, originX?: number, originY?: number) => {
+    const viewport = viewportRef.current
+    if (!viewport) return
+
+    const rect = viewport.getBoundingClientRect()
+    const zoomX = originX ?? rect.width / 2
+    const zoomY = originY ?? rect.height / 2
+
+    setHasUserMoved(true)
+    setTransform((current) => {
+      const nextScale = clamp(current.scale * factor, MIN_SCALE, MAX_SCALE)
+      const contentX = (zoomX - current.x) / current.scale
+      const contentY = (zoomY - current.y) / current.scale
+
+      return {
+        scale: nextScale,
+        x: zoomX - contentX * nextScale,
+        y: zoomY - contentY * nextScale,
+      }
+    })
+  }, [])
+
+  function handlePointerDown(event: PointerEvent<HTMLDivElement>) {
+    if (event.button !== 0) return
+    dragRef.current = { pointerId: event.pointerId, x: event.clientX, y: event.clientY }
+    event.currentTarget.setPointerCapture(event.pointerId)
+    setDragging(true)
+    setHasUserMoved(true)
+  }
+
+  function handlePointerMove(event: PointerEvent<HTMLDivElement>) {
+    const drag = dragRef.current
+    if (!drag || drag.pointerId !== event.pointerId) return
+
+    const dx = event.clientX - drag.x
+    const dy = event.clientY - drag.y
+    dragRef.current = { ...drag, x: event.clientX, y: event.clientY }
+    setTransform((current) => ({ ...current, x: current.x + dx, y: current.y + dy }))
+  }
+
+  function endDrag(event: PointerEvent<HTMLDivElement>) {
+    if (dragRef.current?.pointerId === event.pointerId) {
+      dragRef.current = null
+      setDragging(false)
+    }
+  }
+
   return (
-    <div className="min-w-max">
-      <ul className="flex justify-center">
-        <TreeNode node={root} />
-      </ul>
+    <div
+      ref={viewportRef}
+      className={cn(
+        'relative h-[560px] overflow-hidden rounded-lg border bg-muted/20 touch-none select-none md:h-[620px]',
+        dragging ? 'cursor-grabbing' : 'cursor-grab',
+      )}
+      onPointerDown={handlePointerDown}
+      onPointerMove={handlePointerMove}
+      onPointerUp={endDrag}
+      onPointerCancel={endDrag}
+      onWheel={(event) => {
+        event.preventDefault()
+        const rect = event.currentTarget.getBoundingClientRect()
+        zoomAt(event.deltaY < 0 ? 1.08 : 0.92, event.clientX - rect.left, event.clientY - rect.top)
+      }}
+    >
+      <div
+        className="absolute right-3 top-3 z-10 flex items-center gap-1 rounded-md border bg-card/95 p-1 shadow-sm"
+        onPointerDown={(event) => event.stopPropagation()}
+      >
+        <Button
+          variant="ghost"
+          size="icon"
+          className="size-8"
+          onClick={() => zoomAt(0.88)}
+          aria-label="Zoom out"
+        >
+          <ZoomOut className="size-4" />
+        </Button>
+        <Button
+          variant="ghost"
+          size="icon"
+          className="size-8"
+          onClick={() => zoomAt(1.12)}
+          aria-label="Zoom in"
+        >
+          <ZoomIn className="size-4" />
+        </Button>
+        <Button
+          variant="ghost"
+          size="icon"
+          className="size-8"
+          onClick={() => {
+            setHasUserMoved(false)
+            fitToView()
+          }}
+          aria-label="Fit chart"
+        >
+          <Maximize2 className="size-4" />
+        </Button>
+      </div>
+
+      <div
+        className="absolute left-0 top-0 origin-top-left will-change-transform"
+        style={{ transform: `translate(${transform.x}px, ${transform.y}px) scale(${transform.scale})` }}
+      >
+        <div ref={treeRef} className="inline-block p-6">
+          <ul className="flex justify-center">
+            <TreeNode node={root} />
+          </ul>
+        </div>
+      </div>
     </div>
   )
 }
