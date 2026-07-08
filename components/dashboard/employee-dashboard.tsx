@@ -16,6 +16,7 @@ import Link from 'next/link'
 import { useRole } from '@/components/auth/role-provider'
 import { PageHeader } from '@/components/page-header'
 import { StatusBadge } from '@/components/status-badge'
+import { TimeZoneConflictResolver } from '@/components/dashboard/time-zone-conflict-resolver'
 import {
   Card,
   CardContent,
@@ -263,6 +264,8 @@ export function EmployeeDashboard() {
           <p className="mt-1 text-xs text-muted-foreground">attendance status</p>
         </Card>
       </div>
+
+      <TimeZoneConflictResolver defaultProjectId="platform-launch" />
 
       {/* My leave applications */}
       <Card>
